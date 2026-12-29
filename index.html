@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#eee6dc">
+    <title>Equus — Interactive 3D Horse</title>
+    <link rel="icon" href="/equus.svg">
+    <link rel="preload" href="/meadow.webp" as="image" media="(min-width: 761px), (orientation: landscape)">
+    <link rel="stylesheet" href="/src/style.css">
+  </head>
+  <body>
+    <main>
+      <div class="meadow"></div>
+      <canvas id="viewer" tabindex="0" aria-label="3D horse. Drag or use the arrow keys to rotate. Scroll or pinch to zoom. Tap to call the horse."></canvas>
+      <div class="shade"></div>
+      <header>
+        <h1><img src="/equus.svg" width="53" height="53" alt="">Equus</h1>
+        <div class="tools">
+          <button type="button" id="sound" class="round" aria-label="Turn sound on" title="Turn sound on">
+            <svg viewBox="0 0 24 24"><path d="M11 4 5.8 8H2.5v8h3.3l5.2 4z"/><path class="off" d="m16 9 6 6m0-6-6 6"/><path class="on" d="M15.2 8.3a5.3 5.3 0 0 1 0 7.4M18 5a9.4 9.4 0 0 1 0 14"/></svg>
+          </button>
+          <button type="button" id="help" class="round" aria-label="Viewer controls" title="Viewer controls">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.4"/><circle cx="12" cy="7.6" r="1.12" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button type="button" id="fullscreen" class="round" aria-label="Enter fullscreen" title="Enter fullscreen">
+            <svg viewBox="0 0 24 24"><path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="on" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="status" role="status">Loading horse…</div>
+      <section class="panel" aria-label="Horse controls" hidden>
+        <div class="coats">
+          <div class="coat-label">Coat <span id="coat-name" aria-live="polite">Bay</span></div>
+          <div class="swatches" role="group" aria-label="Coat color">
+            <button aria-label="Bay" title="Bay" aria-pressed="true"></button>
+            <button aria-label="Black" title="Black" aria-pressed="false"></button>
+            <button aria-label="Chestnut" title="Chestnut" aria-pressed="false"></button>
+            <button aria-label="Grey" title="Grey" aria-pressed="false"></button>
+          </div>
+        </div>
+        <div class="motion glass">
+          <button class="round" id="play" aria-label="Pause animation" title="Pause animation">
+            <svg viewBox="0 0 24 24" stroke="none"><path class="off" d="M5.5 5.5a1.3 1.3 0 0 1 1.3-1.3h1.9A1.3 1.3 0 0 1 10 5.5v13a1.3 1.3 0 0 1-1.3 1.3H6.8a1.3 1.3 0 0 1-1.3-1.3zm8.5 0a1.3 1.3 0 0 1 1.3-1.3h1.9a1.3 1.3 0 0 1 1.3 1.3v13a1.3 1.3 0 0 1-1.3 1.3h-1.9a1.3 1.3 0 0 1-1.3-1.3z"/><path class="on" d="M6 4.8a1.2 1.2 0 0 1 1.8-1l12 7.2a1.2 1.2 0 0 1 0 2l-12 7.2a1.2 1.2 0 0 1-1.8-1z"/></svg>
+          </button>
+          <div class="divider"></div>
+          <div class="gaits" role="group" aria-label="Gait">
+            <button aria-pressed="true"><img src="/idle.png" alt="">Idle</button>
+            <button aria-pressed="false"><img src="/walk.png" alt="">Walk</button>
+            <button aria-pressed="false"><img src="/trot.png" alt="">Trot</button>
+            <button aria-pressed="false"><img src="/gallop.png" alt="">Gallop</button>
+          </div>
+        </div>
+        <div class="camera" role="group" aria-label="Camera">
+          <div class="zoom glass">
+            <button id="minus" class="round" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+            <div class="divider"></div>
+            <button id="plus" class="round" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+          </div>
+          <button id="reset" class="round glass" aria-label="Reset view" title="Reset view">
+            <svg viewBox="0 0 24 24"><path d="M3.5 10a8.4 8.4 0 1 1 1.6 7.4M3.5 4.5V10H9"/></svg>
+          </button>
+        </div>
+        <div class="gestures" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 13c-2.4 5.7 20.4 5.7 18-1-1.2-3.9-11-4.1-15-2.3M8.5 6.4 5 10l4.1 2.9"/></svg>
+          Drag to rotate
+          <span></span>
+          <svg viewBox="0 0 24 24"><rect x="5.7" y="2.5" width="12.6" height="19" rx="6.3"/><path d="M12 6.5V10"/></svg>
+          Scroll to zoom
+        </div>
+      </section>
+      <dialog aria-labelledby="guide-title">
+        <button class="round" id="close" aria-label="Close controls"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+        <h2 id="guide-title">Viewer controls</h2>
+        <dl>
+          <div><dt>Rotate</dt><dd>Drag or use the arrow keys</dd></div>
+          <div><dt>Zoom</dt><dd>Scroll, pinch or press + / −</dd></div>
+          <div><dt>Pan when zoomed</dt><dd>Shift-drag or slide two fingers</dd></div>
+          <div><dt>Reset view</dt><dd>Double-click or press R</dd></div>
+          <div><dt>Call the horse</dt><dd>Tap the horse or press C</dd></div>
+          <div><dt>Pause or play</dt><dd>Press the space bar</dd></div>
+          <div><dt>Change gait</dt><dd>Press 1 – 4</dd></div>
+        </dl>
+      </dialog>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

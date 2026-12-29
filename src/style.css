@@ -1,0 +1,240 @@
+@import '@fontsource/marcellus/latin-400.css';
+@import '@fontsource-variable/manrope';
+
+:root {
+  font: 500 16px 'Manrope Variable', sans-serif;
+  color: #29261f;
+  --paper: #fffcf4;
+  --margin: clamp(25px, 3.45vw, 72px);
+  --bottom: max(env(safe-area-inset-bottom), clamp(44px, 6.45vh, 76px));
+}
+* { box-sizing: border-box }
+body, h1, h2, dl, dd { margin: 0 }
+body { background: #e9dfd1; user-select: none }
+::selection { background: #a15735; color: white }
+main { position: fixed; inset: 0; overflow: hidden; isolation: isolate }
+.meadow, .shade, canvas { position: absolute; inset: 0; height: 100%; width: 100% }
+.meadow {
+  background: #eadccd url(/meadow.webp) center / max(100%, 158vh) 100% no-repeat;
+  will-change: transform;
+}
+canvas { touch-action: none; cursor: grab }
+canvas:active { cursor: grabbing }
+canvas:focus-visible { outline: 2px solid var(--paper); outline-offset: -4px }
+.shade {
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(24 16 6 / .72), rgb(30 21 10 / .33) 12%, transparent 25%);
+}
+header, .panel {
+  position: absolute;
+  inset-inline: var(--margin);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+header { top: max(28px, 3.8vh, env(safe-area-inset-top)) }
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font: 400 30px/1 Marcellus, serif;
+  letter-spacing: .135em;
+  text-transform: uppercase;
+}
+h1 img { height: 50px; width: 50px; margin-left: -4px }
+.tools, .zoom, .camera, .motion, .swatches, .gaits, .gestures, .coat-label {
+  display: flex;
+  align-items: center;
+}
+.tools, .camera { gap: 12px }
+button {
+  background: none;
+  outline-offset: 4px;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: background-color .18s, color .18s, transform .18s;
+}
+button:focus-visible { outline: 2px solid currentColor }
+.panel button:focus-visible { outline-color: white }
+button:active { transform: scale(.94) }
+.round { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center }
+.tools button {
+  background-color: rgb(255 253 246 / .61);
+  border: 1px solid rgb(255 255 253 / .32);
+}
+svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+#play svg { stroke: none; fill: currentColor }
+button:not(.enabled) .on, button.enabled .off, [hidden] { display: none }
+.status {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 15px;
+  padding: 13px 20px;
+  background: var(--paper);
+  border-radius: 24px;
+}
+.status button { font-weight: bold; text-decoration: underline; margin-left: .5rem }
+.panel {
+  bottom: var(--bottom);
+  color: var(--paper);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+.glass {
+  pointer-events: auto;
+  background: rgb(35 30 22 / .74);
+  border: 1px solid rgb(254 246 225 / .26);
+
+}
+.motion { border-radius: 44px; padding: 7px 8px; gap: 11px }
+#play { margin-left: 5px; width: 44px; height: 44px }
+.divider { width: 1px; height: 28px; background: rgb(255 252 244 / .25) }
+.gaits { gap: 2px }
+.gaits button {
+  width: clamp(80px, 6.7vw, 106px);
+  height: 66px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 38px;
+}
+.gaits img { height: 29px; width: auto; filter: brightness(0) invert(1); pointer-events: none }
+.gaits button[aria-pressed=true] { background: var(--paper); color: #2b251d }
+.gaits [aria-pressed=true] img { filter: brightness(.8) }
+.coats { justify-self: start }
+.coat-label {
+  font-size: 14px;
+  font-weight: 700;
+  gap: 10px;
+  margin-bottom: 13px;
+  text-shadow: 0 1px 5px rgb(34 19 8 / .6);
+}
+.coat-label span { display: flex; align-items: center; gap: 10px; font-weight: 500; color: #fff8ec }
+.coat-label span::before { content: ''; width: 3px; height: 3px; background: currentColor; border-radius: 50% }
+.swatches { gap: 8px; margin-left: -4px }
+.swatches button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+.swatches button::before {
+  content: '';
+  width: 32px;
+  height: 32px;
+  background: radial-gradient(ellipse at 34% 22%,var(--top),var(--middle) 43%,var(--base) 100%);
+  box-shadow: inset 0 0 0 1px rgb(254 251 238 / .46), 0 2px 4px rgb(32 17 9 / .32);
+  border-radius: 50%;
+}
+.swatches [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--paper) }
+.swatches [aria-label=Bay] { --top: #bd774e; --middle: #804027; --base: #401b0e }
+.swatches [aria-label=Black] { --top: #595552; --middle: #242327; --base: #090908 }
+.swatches [aria-label=Chestnut] { --top: #edb673; --middle: #bf6937; --base: #77371b }
+.swatches [aria-label=Grey] { --top: #fffffa; --middle: #d9d6ce; --base: #979690 }
+.camera { justify-self: end }
+.zoom { border-radius: 30px }
+.zoom .divider { height: 18px }
+.camera .round { width: 48px; height: 48px }
+.gestures {
+  position: absolute;
+  bottom: -34px;
+  justify-self: center;
+  font-weight: 550;
+  font-size: 12px;
+  letter-spacing: .01em;
+  gap: 7px;
+  text-shadow: 0 1px 4px #352611;
+}
+.gestures span { width: 3px; height: 3px; border-radius: 50%; background: #e0dacc; margin-inline: 5px }
+.gestures svg { width: 17px; height: 17px; stroke-width: 1.6 }
+dialog {
+  background: var(--paper);
+  border: 0;
+  border-radius: 24px;
+  width: min(420px, 92vw);
+  padding: 32px;
+  color: #28251e;
+}
+dialog::backdrop { background: rgb(17 15 9 / .42); backdrop-filter: blur(8px) }
+dialog h2 { font: 400 27px/1.5 Marcellus, serif; margin-bottom: 18px }
+dialog .round { position: absolute; right: 19px; top: 29px }
+dl div { display: flex; justify-content: space-between; gap: 10px; padding: 14px 0; border-top: 1px solid #e3dfd6; font-size: 14px }
+dt { font-weight: 750 }
+dd { color: #685949; text-align: right }
+@media (hover:hover) {
+  .tools button:hover, #close:hover { background-color: rgb(255 255 255 / .9) }
+  .panel .round:hover, .gaits button[aria-pressed=false]:hover { background-color: rgb(255 253 239 / .17) }
+  #reset:hover { background-color: rgb(48 43 33 / .88) }
+  .swatches button:hover { transform: translateY(-3px) }
+}
+@media (max-width: 960px) {
+  :root { --margin: 22px }
+  .swatches { gap: 0 }
+  .swatches button { width: 39px; height: 39px }
+  .swatches button::before { width: 29px; height: 29px }
+  .motion { gap: 5px }
+  .gaits button { width: 69px; height: 58px }
+  .gaits img { height: 25px }
+  .camera { gap: 8px }
+  .camera .round { width: 43px; height: 43px }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  :root { --margin: 5vw; --bottom: max(24px, env(safe-area-inset-bottom)) }
+  header { top: max(24px, env(safe-area-inset-top)) }
+  h1 { font-size: 22px; gap: 7px; letter-spacing: .105em }
+  h1 img { height: 38px; width: 38px }
+  .tools { gap: 7px }
+  .tools button { width: 39px; height: 39px }
+  .tools svg { width: 20px; height: 20px }
+  .panel { grid-template-columns: 1fr 1fr; row-gap: 24px; align-items: end }
+  .motion { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; gap: 4px; padding: 6px }
+  .motion .gaits { flex: 1 }
+  .gaits button { flex: 1; width: auto; height: 57px; font-size: 12px }
+  .gaits img { height: 25px }
+  #play { margin: 0; width: 40px }
+  .gestures { display: none }
+  .coat-label { margin: 0 0 7px 2px }
+  .shade { background: linear-gradient(to top, rgb(21 13 6 / .72), rgb(25 18 6 / .33) 23%, transparent 36%) }
+  .camera .round { width: 40px; height: 40px }
+  .swatches { gap: 3px }
+  .meadow { background: #cabfb0 url(/meadow-portrait.webp) center / max(100%, 56.25vh) 100% no-repeat }
+}
+@media (max-width: 760px) and (orientation: landscape), (max-height: 590px) and (orientation: landscape) {
+  :root { --bottom: 12px; --margin: 17px }
+  header { top: 13px }
+  h1 { font-size: 20px; gap: 5px }
+  h1 img { width: 35px; height: 35px }
+  .tools { gap: 7px }
+  .tools button, .camera .round { width: 37px; height: 37px }
+  .motion { padding: 4px; gap: 4px }
+  .gaits button { height: 48px; width: 56px; font-size: 11px; gap: 1px }
+  .gaits img { height: 23px }
+  #play { width: 31px; margin: 0 }
+  .gestures { display: none }
+  .coat-label { margin-bottom: 2px; font-size: 12px }
+  .swatches button { width: 32px; height: 32px }
+  .swatches button::before { width: 24px; height: 24px }
+}
+@media (max-width: 590px) and (orientation: landscape) {
+  .camera { position: fixed; right: 15px; top: 46%; flex-direction: column }
+  .zoom { flex-direction: column }
+  .zoom .divider { height: 1px; width: 17px }
+  .panel { grid-template-columns: 1fr auto }
+}
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none }
+}
