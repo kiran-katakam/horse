@@ -52,14 +52,14 @@ const crest = new THREE.CatmullRomCurve3([
   [493, 198], [537, 244], [571, 268], [610, 292]
 ].map(([x, y]) => new THREE.Vector3(x, y, 0)))
 
-export function makeHair(skin, uniforms, lightweight) {
+export function makeHair(skin, uniforms, lightweight, density = 1) {
   const random = randomSource()
   const jitter = () => random() - .5
   const positions = [], tangents = [], fibers = [], joints = [], weights = [], tails = [], indices = []
   function lock(path, count, radius, kind) {
     const isTail = kind === 'tail'
     const segments = isTail ? 18 : 11
-    if (lightweight) count = isTail ? 5 : 6
+    count = lightweight ? (isTail ? 5 : 6) : Math.round(count * density)
     const curve = new THREE.CatmullRomCurve3(path.map(p => new THREE.Vector3(...p)))
     const center = curve.getPoints(segments)
     const root = center[0]
@@ -82,7 +82,7 @@ export function makeHair(skin, uniforms, lightweight) {
       }
       for (let i = 0; i <= segments; i++) {
         const t = i / segments
-        const w = width * (lightweight ? 1.15 : 1) * (1 - t * t * t) / 1000
+        const w = width * (lightweight ? 1.15 : 1 / Math.sqrt(density)) * (1 - t * t * t) / 1000
         const dir = samples[Math.min(i + 1,segments)].clone().sub(samples[Math.max(i - 1,0)]).normalize()
         const k = positions.length / 3
         for (const sign of [-1, 1]) {
